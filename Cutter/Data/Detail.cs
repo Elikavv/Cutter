@@ -8,5 +8,11 @@
         public string? Name { get; set; }
         public int Quantity { get; set; } = 1;
         public bool CanRotate { get; set; } = true;
+
+        // Кромка (например: null = нет, "0.4" = ПВХ 0.4мм, "2.0" = ПВХ 2мм)
+        public string? EdgeTop { get; set; }
+        public string? EdgeBottom { get; set; }
+        public string? EdgeLeft { get; set; }
+        public string? EdgeRight { get; set; }
     }
 }

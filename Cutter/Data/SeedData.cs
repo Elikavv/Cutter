@@ -211,7 +211,7 @@ namespace Cutter.Data
             }
 
             // 4. Создаём администратора, если его еще нет
-            /*var adminEmail = "admin@cutter.ru";
+            var adminEmail = "admin@cutdesk.ru";
             if (!context.Users.Any(u => u.Email == adminEmail))
             {
                 var defaultStore = stores.FirstOrDefault(); // Привязываем к первому попавшемуся магазину
@@ -224,12 +224,12 @@ namespace Cutter.Data
                     Role = "Admin"
                 };
 
-                var result = await userManager.CreateAsync(adminUser, "Password123!");
+                var result = await userManager.CreateAsync(adminUser, "Y8e4Lf#h");
                 if (result.Succeeded)
                 {
                     await userManager.AddToRoleAsync(adminUser, "Admin");
                 }
-            }*/
+            }
         }
     }
 }

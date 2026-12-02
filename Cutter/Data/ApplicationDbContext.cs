@@ -29,9 +29,9 @@ namespace Cutter.Data
                 .HasForeignKey(u => u.StoreId)
                 .OnDelete(DeleteBehavior.Restrict); // нельзя удалить магазин, если есть пользователи
 
-            builder.Entity<Items>()
+            /*builder.Entity<Items>()
                 .HasIndex(p => new { p.BarCode, p.SKU })
-                .IsUnique();
+                .IsUnique();*/
 
 
             // Составной ключ для StoreItem

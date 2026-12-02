@@ -226,6 +226,10 @@ namespace Cutter.Migrations
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("modify_date");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("NumCut")
                         .IsRequired()
                         .HasColumnType("text");
@@ -259,7 +263,6 @@ namespace Cutter.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("BarCode")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<float>("Depth")
@@ -288,7 +291,6 @@ namespace Cutter.Migrations
                         .HasColumnType("real");
 
                     b.Property<string>("SKU")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("Width")
@@ -297,9 +299,6 @@ namespace Cutter.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MaterialTypeId");
-
-                    b.HasIndex("BarCode", "SKU")
-                        .IsUnique();
 
                     b.ToTable("Items");
                 });

@@ -16,10 +16,8 @@ namespace Cutter.Data
             public int Id { get; set; }
             [Required]
             public required string Name { get; set; }
-            [Required]
-            public required string BarCode { get; set; }
-            [Required]
-            public required string SKU { get; set; }
+            public string? BarCode { get; set; }
+            public string? SKU { get; set; }
             [Required]
             public int Length { get; set; }
             [Required]
@@ -61,6 +59,7 @@ namespace Cutter.Data
             public int Id { get; set; }
             [Required]
             public required string GUUID { get; set; }
+            public string Name { get; set; } = "Новый раскрой";
             [Required]
             public string? UserId { get; set; }
             [Column("modifier_id")]

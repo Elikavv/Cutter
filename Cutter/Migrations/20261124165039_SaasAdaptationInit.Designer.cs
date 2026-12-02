@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cutter.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250924112300_UndoRoleFromUserTable")]
-    partial class UndoRoleFromUserTable
+    [Migration("20261124165039_SaasAdaptationInit")]
+    partial class SaasAdaptationInit
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -43,6 +43,10 @@ namespace Cutter.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -98,6 +102,95 @@ namespace Cutter.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Cutter.Data.CuttingConstraintProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("BladeWidth")
+                        .HasColumnType("double precision");
+
+                    b.Property<bool>("CanRotateParts")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("MarginBottom")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("MarginLeft")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("MarginRight")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("MarginTop")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("MaxCutLength")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("MinDistanceBetweenParts")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("CuttingConstraintProfiles");
+                });
+
+            modelBuilder.Entity("Cutter.Data.CuttingServiceModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsExtraService")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("ModifyDate")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("modify_date");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("IsExtraService");
+
+                    b.ToTable("CuttingServices");
+                });
+
             modelBuilder.Entity("Cutter.Data.DBModels+CutPlan", b =>
                 {
                     b.Property<int>("Id")
@@ -117,19 +210,47 @@ namespace Cutter.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Invoice")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_paid");
+
                     b.Property<bool>("IsSave")
                         .HasColumnType("boolean")
                         .HasColumnName("is_save");
 
+                    b.Property<string>("ModifierId")
+                        .HasColumnType("text")
+                        .HasColumnName("modifier_id");
+
                     b.Property<DateTime>("ModifyDate")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("modify_date");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NumCut")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("SaveDate")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("save_date");
+
+                    b.Property<string>("StaffId")
+                        .HasColumnType("text");
 
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ModifierId");
 
                     b.HasIndex("UserId");
 
@@ -145,7 +266,6 @@ namespace Cutter.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("BarCode")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<float>("Depth")
@@ -174,7 +294,6 @@ namespace Cutter.Migrations
                         .HasColumnType("real");
 
                     b.Property<string>("SKU")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("Width")
@@ -183,9 +302,6 @@ namespace Cutter.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MaterialTypeId");
-
-                    b.HasIndex("BarCode", "SKU")
-                        .IsUnique();
 
                     b.ToTable("Items");
                 });
@@ -198,6 +314,9 @@ namespace Cutter.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("DefaultCuttingServiceId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Descr")
                         .HasColumnType("text");
 
@@ -207,7 +326,24 @@ namespace Cutter.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DefaultCuttingServiceId");
+
                     b.ToTable("MaterialType");
+                });
+
+            modelBuilder.Entity("Cutter.Data.ManagerStore", b =>
+                {
+                    b.Property<string>("ManagerId")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ManagerId", "StoreId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("ManagerStores");
                 });
 
             modelBuilder.Entity("Cutter.Data.Store", b =>
@@ -235,12 +371,54 @@ namespace Cutter.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("StoreCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("SubscriptionExpiresAt")
                         .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
                     b.ToTable("Stores");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreDepartment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("StoreDepartments");
                 });
 
             modelBuilder.Entity("Cutter.Data.StoreItem", b =>
@@ -251,6 +429,9 @@ namespace Cutter.Migrations
                     b.Property<int>("ItemId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -260,11 +441,19 @@ namespace Cutter.Migrations
                     b.Property<float>("Price")
                         .HasColumnType("real");
 
+                    b.Property<int?>("StoreSubdepartmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
                     b.HasKey("StoreId", "ItemId");
 
                     b.HasIndex("ItemId");
 
                     b.HasIndex("StoreId");
+
+                    b.HasIndex("StoreSubdepartmentId");
 
                     b.ToTable("StoreItems");
                 });
@@ -290,6 +479,151 @@ namespace Cutter.Migrations
                     b.HasIndex("StoreId");
 
                     b.ToTable("StoreMaterialCutPrice");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreServicePrice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<float>("Price")
+                        .HasColumnType("real");
+
+                    b.Property<string>("ServiceCode")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("StoreId", "ServiceId")
+                        .IsUnique();
+
+                    b.ToTable("StoreServicePrices");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreSubdepartment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("StoreDepartmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreDepartmentId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("StoreSubdepartments");
+                });
+
+            modelBuilder.Entity("ImportLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CreatedDepartments")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CreatedItems")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CreatedSubdepartments")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ErrorsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ImportDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("ProcessingTimeMs")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SettingsJson")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("SkippedRows")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TotalRows")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UpdatedItems")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportDate");
+
+                    b.HasIndex("StoreId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ImportLogs");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -435,13 +769,30 @@ namespace Cutter.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("Cutter.Data.CuttingConstraintProfile", b =>
+                {
+                    b.HasOne("Cutter.Data.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("Cutter.Data.DBModels+CutPlan", b =>
                 {
+                    b.HasOne("Cutter.Data.ApplicationUser", "Modifier")
+                        .WithMany()
+                        .HasForeignKey("ModifierId");
+
                     b.HasOne("Cutter.Data.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Modifier");
 
                     b.Navigation("User");
                 });
@@ -455,6 +806,46 @@ namespace Cutter.Migrations
                         .IsRequired();
 
                     b.Navigation("MaterialType");
+                });
+
+            modelBuilder.Entity("Cutter.Data.DBModels+MaterialType", b =>
+                {
+                    b.HasOne("Cutter.Data.CuttingServiceModel", "DefaultCuttingService")
+                        .WithMany("MaterialTypes")
+                        .HasForeignKey("DefaultCuttingServiceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("DefaultCuttingService");
+                });
+
+            modelBuilder.Entity("Cutter.Data.ManagerStore", b =>
+                {
+                    b.HasOne("Cutter.Data.ApplicationUser", "Manager")
+                        .WithMany("ManagerStores")
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cutter.Data.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Manager");
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreDepartment", b =>
+                {
+                    b.HasOne("Cutter.Data.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("Cutter.Data.StoreItem", b =>
@@ -471,9 +862,16 @@ namespace Cutter.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Cutter.Data.StoreSubdepartment", "StoreSubdepartment")
+                        .WithMany("StoreItems")
+                        .HasForeignKey("StoreSubdepartmentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Item");
 
                     b.Navigation("Store");
+
+                    b.Navigation("StoreSubdepartment");
                 });
 
             modelBuilder.Entity("Cutter.Data.StoreMaterialCutPrice", b =>
@@ -493,6 +891,54 @@ namespace Cutter.Migrations
                     b.Navigation("MaterialType");
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreServicePrice", b =>
+                {
+                    b.HasOne("Cutter.Data.CuttingServiceModel", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cutter.Data.Store", "Store")
+                        .WithMany("StoreServicePrices")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Service");
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreSubdepartment", b =>
+                {
+                    b.HasOne("Cutter.Data.StoreDepartment", "Department")
+                        .WithMany("Subdepartments")
+                        .HasForeignKey("StoreDepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("ImportLog", b =>
+                {
+                    b.HasOne("Cutter.Data.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Cutter.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Store");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -546,6 +992,16 @@ namespace Cutter.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Cutter.Data.ApplicationUser", b =>
+                {
+                    b.Navigation("ManagerStores");
+                });
+
+            modelBuilder.Entity("Cutter.Data.CuttingServiceModel", b =>
+                {
+                    b.Navigation("MaterialTypes");
+                });
+
             modelBuilder.Entity("Cutter.Data.DBModels+Items", b =>
                 {
                     b.Navigation("StoreItems");
@@ -563,6 +1019,18 @@ namespace Cutter.Migrations
                     b.Navigation("StoreItems");
 
                     b.Navigation("StoreMaterialCutPrices");
+
+                    b.Navigation("StoreServicePrices");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreDepartment", b =>
+                {
+                    b.Navigation("Subdepartments");
+                });
+
+            modelBuilder.Entity("Cutter.Data.StoreSubdepartment", b =>
+                {
+                    b.Navigation("StoreItems");
                 });
 #pragma warning restore 612, 618
         }
